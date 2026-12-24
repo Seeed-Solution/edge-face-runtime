@@ -15,12 +15,5 @@
     {"time": 1, "landmarks": "closed"},
     {"time": 2, "landmarks": "closed"},
     {"time": 3.2, "landmarks": "closed"}
-  ],
-  "tolerance": 0.02,
-  "expected": [
-    {"state": "alert", "alert_active": false, "avg_ear": 0.3333, "mar": 0.08},
-    {"state": "alert", "alert_active": false, "avg_ear": 0.0667, "mar": 0.08},
-    {"state": "alert", "alert_active": false, "avg_ear": 0.0667, "mar": 0.08},
-    {"state": "danger", "alert_active": true, "avg_ear": 0.0667, "mar": 0.08}
   ]
 }

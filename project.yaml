@@ -1,39 +1,175 @@
-# Device list read by run.sh. Keep one "key: value" per line.
-name: edge-face
+# run.sh reads this file with awk: one "key: value" per line, lists as [a, b],
+# "source" and "package" as nested blocks.
+id: edge-face
 version: 0.1.0
-model_base_url: https://sensecraft-statics.seeed.cc/solution-app/edge_face_dms/models
+license: Apache-2.0
+source:
+  repo: https://github.com/Seeed-Solution/edge-face-runtime
+pipeline: multi_model
 
-# verified: hardware = both modes checked on this board
-#           none     = not run on this board
+# The first mode is the default; each has its own config and models.
+modes: [attributes, drowsiness]
+
+contracts:
+  schema: contracts/validator.py
+  samples: contracts/samples
+
+# One entry per file. License terms are those stated in NOTICE; "not found" means
+# NOTICE records no terms for that part.
+models:
+  - id: facemesh_468_192
+    devices: [recomputer_rk3576]
+    modes: [drowsiness]
+    url: https://sensecraft-statics.seeed.cc/solution-app/edge_face_dms/models/facemesh_468_192.rk3576.fp16.rknn
+    sha256: 40f24f25d138654a0db1a4be9e11d3fcd976b2f4a47b18f45d2936a4a0399793
+    licenses: &facemesh_468_192
+      code: {terms: Apache-2.0, evidence: https://github.com/google-ai-edge/mediapipe}
+      weights: {terms: Apache-2.0, evidence: https://github.com/google-ai-edge/mediapipe}
+      training_data: {terms: not found}
+  - id: fairface_r34_224
+    devices: [recomputer_rk3576]
+    modes: [attributes]
+    url: https://sensecraft-statics.seeed.cc/solution-app/edge_face_dms/models/fairface_r34_224.rk3576.fp16.rknn
+    sha256: 566ddbeb3ad483f69fcc953e5cf0dbd7ee9d85e5fc8e9c4d4f9661f55ca23741
+    licenses: &fairface_r34_224
+      code: {terms: not found, evidence: https://github.com/dchen236/FairFace}
+      weights: {terms: "The official repositories state no separate terms for the weights; yakhyo/fairface-onnx describes them as CC BY 4.0. See NOTICE.", evidence: https://github.com/yakhyo/fairface-onnx}
+      training_data: {terms: "CC BY 4.0, stated in the Data section of the README", evidence: https://github.com/dchen236/FairFace}
+  - id: sixdrepnet_224
+    devices: [recomputer_rk3576]
+    modes: [drowsiness]
+    url: https://sensecraft-statics.seeed.cc/solution-app/edge_face_dms/models/sixdrepnet_224.rk3576.fp16.rknn
+    sha256: b3f3e7f8504b50a52d5f247f84e5cc1f2db7705bb823dca915f259200df90db0
+    licenses: &sixdrepnet_224
+      code: {terms: MIT, evidence: https://github.com/thohemp/6DRepNet}
+      weights: {terms: "The repository is MIT; no separate terms for the weights. See NOTICE.", evidence: https://github.com/thohemp/6DRepNet}
+      training_data: {terms: "300W-LP, built from the 300-W datasets. 300-W states: The data are provided for research purposes only. Commercial use (i.e., use in training commercial algorithms) is not allowed.", evidence: https://ibug.doc.ic.ac.uk/resources/300-W/}
+  - id: yunet_face_640
+    devices: [recomputer_rk3576]
+    url: https://sensecraft-statics.seeed.cc/solution-app/edge_face_dms/models/yunet_face_640.rk3576.fp16.rknn
+    sha256: df9f0fc4c93e74c9f7f2e22c015d79cf011a22751e3a14817c4bc5d26b8379f1
+    licenses: &yunet_face_640
+      code: {terms: MIT, evidence: https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet}
+      weights: {terms: MIT, evidence: https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet}
+      training_data: {terms: not found}
+  - id: facemesh_468_192
+    devices: [recomputer_rk3588]
+    modes: [drowsiness]
+    url: https://sensecraft-statics.seeed.cc/solution-app/edge_face_dms/models/facemesh_468_192.rk3588.fp16.rknn
+    sha256: e654c59b733cf0d2cd37cb8beefb28ac7d4a9a35a754451450025913b09e9410
+    licenses: *facemesh_468_192
+  - id: fairface_r34_224
+    devices: [recomputer_rk3588]
+    modes: [attributes]
+    url: https://sensecraft-statics.seeed.cc/solution-app/edge_face_dms/models/fairface_r34_224.rk3588.fp16.rknn
+    sha256: 0a4eee38a3b282ae055d2ddfdeaac0ef8e02d2fd10ffb178a8101ba6c22a23b2
+    licenses: *fairface_r34_224
+  - id: sixdrepnet_224
+    devices: [recomputer_rk3588]
+    modes: [drowsiness]
+    url: https://sensecraft-statics.seeed.cc/solution-app/edge_face_dms/models/sixdrepnet_224.rk3588.fp16.rknn
+    sha256: 32e46dac011e88e1c39b6f01fe8cf331360b9393f76dde4fd1c8d5823d9911a3
+    licenses: *sixdrepnet_224
+  - id: yunet_face_640
+    devices: [recomputer_rk3588]
+    url: https://sensecraft-statics.seeed.cc/solution-app/edge_face_dms/models/yunet_face_640.rk3588.fp16.rknn
+    sha256: 543beb3c58f2336027e5391b2e6d00da8fd7f089abfb619250c48e281a9a9881
+    licenses: *yunet_face_640
+  - id: facemesh_468_192
+    devices: [recomputer_j30, recomputer_j40]
+    modes: [drowsiness]
+    url: https://sensecraft-statics.seeed.cc/solution-app/edge_face_dms/models/facemesh_468_192.onnx
+    sha256: 969532f481b55d1c63252d933f1044bac40bd92391dd0b11d12fb2908bbdcef3
+    licenses: *facemesh_468_192
+  - id: fairface_r34_224
+    devices: [recomputer_j30, recomputer_j40]
+    modes: [attributes]
+    url: https://sensecraft-statics.seeed.cc/solution-app/edge_face_dms/models/fairface_r34_224.onnx
+    sha256: 72ad97549efb31f56017eca0bf2daa90bbe70dbeed8abf6b363a9e70c3b217c2
+    licenses: *fairface_r34_224
+  - id: sixdrepnet_224
+    devices: [recomputer_j30, recomputer_j40]
+    modes: [drowsiness]
+    url: https://sensecraft-statics.seeed.cc/solution-app/edge_face_dms/models/sixdrepnet_224.onnx
+    sha256: d0444a8d68ff29fbafde5b13cd5626812e77d64daf3780b1acc592475543ab99
+    licenses: *sixdrepnet_224
+  - id: yunet_face_640
+    devices: [recomputer_j30, recomputer_j40]
+    url: https://sensecraft-statics.seeed.cc/solution-app/edge_face_dms/models/yunet_face_640.onnx
+    sha256: 76e08fcebdf2f67f270def5fdcbf947fb172c6d35a2929dcbdd1b73517e99b92
+    licenses: *yunet_face_640
+
+# verified: hardware = both modes checked on this device
+#           none     = not run on this device
+# match:    text in /proc/device-tree/compatible that identifies the board
 devices:
-  rk3576:
+  - id: recomputer_rk3576
     runtime: box
+    match: [rk3576]
     backend: rknn
-    image: sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.1.0
+    image: sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.1.0@sha256:2967868c02503c26b5713e2517d94440d482918a48164b413723a4891266df00
     verified: none
-  rk3588:
+  - id: recomputer_rk3588
     runtime: box
+    match: [rk3588]
     backend: rknn
-    image: sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.1.0
+    image: sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.1.0@sha256:2967868c02503c26b5713e2517d94440d482918a48164b413723a4891266df00
     verified: hardware
-  jetson-orin:
+  - id: recomputer_j30
     runtime: box
+    match: [p3767-0003, p3767-0004, p3767-0005]
+    board: jetson_orin
+    trt_workspace_mib: 512
     backend: tensorrt
-    image: sensecraft-missionpack.seeed.cn/solution/edge-face-trt:0.1.0
+    image: sensecraft-missionpack.seeed.cn/solution/edge-face-trt:0.1.0@sha256:715899a73f6591a378a7179dfb565865ce254972cb65a87a60ff510ecc473d5c
     verified: hardware
-    note: Checked on Orin Nano (reComputer J30). Orin NX was not run.
-  recamera-pro:
+    note: "Checked on Orin Nano."
+  - id: recomputer_j40
+    runtime: box
+    match: [p3767-0000, p3767-0001]
+    board: jetson_orin
+    trt_workspace_mib: 512
+    backend: tensorrt
+    image: sensecraft-missionpack.seeed.cn/solution/edge-face-trt:0.1.0@sha256:715899a73f6591a378a7179dfb565865ce254972cb65a87a60ff510ecc473d5c
+    verified: none
+    note: "Same image and files as recomputer_j30; not run on Orin NX."
+  - id: recamera_pro
     runtime: recamera-pro
-    repository: https://github.com/Seeed-Studio/recamera-pro-ext-api
-    directory: apps/face-analysis, apps/facemesh-reader
-    commit: 56917571f216306bb01c30d5a9d18c4c1085dde7
-    package: face-analysis 0.3.0, facemesh-reader 0.2.0
-  recamera-2002:
+    modes: [attributes]
+    source:
+      repo: https://github.com/Seeed-Studio/recamera-pro-ext-api
+      path: apps/face-analysis
+      commit: 56917571f216306bb01c30d5a9d18c4c1085dde7
+    package:
+      name: face-analysis
+      version: 0.3.0
+  - id: recamera_pro
+    runtime: recamera-pro
+    modes: [drowsiness]
+    source:
+      repo: https://github.com/Seeed-Studio/recamera-pro-ext-api
+      path: apps/facemesh-reader
+      commit: 56917571f216306bb01c30d5a9d18c4c1085dde7
+    package:
+      name: facemesh-reader
+      version: 0.2.0
+  - id: recamera_2002
     runtime: recamera-2002
-    repository: https://github.com/suharvest/sscma-example-sg200x
-    directory: solutions/face-analysis
-    commit: ce6c9ae5d381365f4cda6bd035fe52772357f387
-    package: face-analysis 0.5.3
-    directory_drowsiness: solutions/facemesh-reader
-    commit_drowsiness: f0c9747dc7159b4470cdd9d5cca787a4093dec2d
-    package_drowsiness: facemesh-reader 0.4.0
+    modes: [attributes]
+    source:
+      repo: https://github.com/suharvest/sscma-example-sg200x
+      path: solutions/face-analysis
+      commit: ce6c9ae5d381365f4cda6bd035fe52772357f387
+    package:
+      name: face-analysis
+      version: 0.5.3
+  - id: recamera_2002
+    runtime: recamera-2002
+    modes: [drowsiness]
+    source:
+      repo: https://github.com/suharvest/sscma-example-sg200x
+      path: solutions/facemesh-reader
+      commit: f0c9747dc7159b4470cdd9d5cca787a4093dec2d
+    package:
+      name: facemesh-reader
+      version: 0.4.0

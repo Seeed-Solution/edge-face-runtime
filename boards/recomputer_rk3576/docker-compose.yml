@@ -2,9 +2,9 @@
 # run.sh copies into ./rknnsite.
 services:
   face:
-    image: ${FACE_RKNN_IMAGE:-sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.1.0@sha256:2967868c02503c26b5713e2517d94440d482918a48164b413723a4891266df00}
+    image: ${IMAGE:?run ./run.sh from the repository root}
     container_name: edge-face-app
-    command: ["--mode", "${FACE_MODE:-attributes}", "--config", "/app/config/config.json"]
+    command: ["--mode", "${APP_MODE:?run ./run.sh from the repository root}", "--config", "/app/config/config.json"]
     restart: unless-stopped
     ports:
       - "${HTTP_BIND_HOST:-127.0.0.1}:8080:8080"
@@ -19,12 +19,12 @@ services:
     devices:
       - /dev/dri:/dev/dri
     volumes:
-      - ./config/config.${FACE_MODE:-attributes}.json:/app/config/config.json:ro
+      - ./config/config.${APP_MODE:?run ./run.sh from the repository root}.json:/app/config/config.json:ro
       - ./models:/models:ro
       - ${RKNNSITE_DIR:-./rknnsite}:/rknnsite:ro
       - /usr/lib/librknnrt.so:/usr/lib/librknnrt.so:ro
     healthcheck:
-      test: ["CMD-SHELL", "python3 -c \"import json,urllib.request,sys; d=json.loads(urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=3).read()); sys.exit(0 if d.get('status')=='ok' and d.get('backend')=='rknn' and d.get('mode')=='${FACE_MODE:-attributes}' else 1)\""]
+      test: ["CMD-SHELL", "python3 -c \"import json,urllib.request,sys; d=json.loads(urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=3).read()); sys.exit(0 if d.get('status')=='ok' and d.get('backend')=='rknn' and d.get('mode')=='${APP_MODE:?run ./run.sh from the repository root}' else 1)\""]
       interval: 30s
       timeout: 5s
       retries: 3

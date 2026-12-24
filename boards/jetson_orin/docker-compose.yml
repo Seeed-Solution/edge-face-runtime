@@ -1,10 +1,10 @@
 # CUDA, TensorRT and its Python bindings come from JetPack 6 on the board.
 services:
   face:
-    image: ${FACE_TRT_IMAGE:-sensecraft-missionpack.seeed.cn/solution/edge-face-trt:0.1.0@sha256:715899a73f6591a378a7179dfb565865ce254972cb65a87a60ff510ecc473d5c}
+    image: ${IMAGE:?run ./run.sh from the repository root}
     container_name: edge-face-app
     runtime: nvidia
-    command: ["--mode", "${FACE_MODE:-attributes}", "--config", "/app/config/config.json"]
+    command: ["--mode", "${APP_MODE:?run ./run.sh from the repository root}", "--config", "/app/config/config.json"]
     restart: unless-stopped
     ports:
       - "${HTTP_BIND_HOST:-127.0.0.1}:8080:8080"
@@ -18,13 +18,13 @@ services:
       LD_LIBRARY_PATH: /usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu:/opt/host-cuda-libs:/usr/local/cuda/lib64:/usr/lib/aarch64-linux-gnu/tegra:/opt/host-libs
       CONFIG_REV: ${CONFIG_REV:-0}
     volumes:
-      - ./config/config.${FACE_MODE:-attributes}.json:/app/config/config.json:ro
+      - ./config/config.${APP_MODE:?run ./run.sh from the repository root}.json:/app/config/config.json:ro
       - ./models:/models:ro
       - ${TRT_PYTHON_DIR:-/usr/lib/python3.10/dist-packages/tensorrt}:/usr/local/lib/python3.10/dist-packages/tensorrt:ro
       - /usr/lib/aarch64-linux-gnu:/opt/host-libs:ro
       - ${CUDA_TARGET_LIB:-/usr/local/cuda/targets/aarch64-linux/lib}:/opt/host-cuda-libs:ro
     healthcheck:
-      test: ["CMD-SHELL", "python3 -c \"import json,urllib.request,sys; d=json.loads(urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=3).read()); sys.exit(0 if d.get('status')=='ok' and d.get('backend')=='tensorrt' and d.get('mode')=='${FACE_MODE:-attributes}' else 1)\""]
+      test: ["CMD-SHELL", "python3 -c \"import json,urllib.request,sys; d=json.loads(urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=3).read()); sys.exit(0 if d.get('status')=='ok' and d.get('backend')=='tensorrt' and d.get('mode')=='${APP_MODE:?run ./run.sh from the repository root}' else 1)\""]
       interval: 30s
       timeout: 5s
       retries: 3

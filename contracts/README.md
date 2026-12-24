@@ -1,7 +1,7 @@
 # Output contract
 
 - `validator.py`: the fields every MQTT message must have in each mode; the runtime checks every message with it.
-- `samples/`: standard cases with an input, the expected output and the allowed error (`tolerance`; box coordinates allow 1 pixel).
+- `samples/<name>/`: standard cases, each with `input.json` and `expected.json`. `samples/tolerance.json` holds the allowed error; box coordinates allow 1 pixel. For `drowsiness`, the result is a list with one payload per input frame.
 
 The samples describe model outputs, not images, so no photos of people are needed:
 
@@ -12,4 +12,4 @@ The samples describe model outputs, not images, so no photos of people are neede
 
 They check everything between the models and the published message, on any CPU. Accuracy of the models themselves is not covered.
 
-`tests/test_contract_samples.py` runs them against `core/`. Another implementation, such as the C++ apps for reCamera 2002, can feed the same values into its own post-processing and compare with `expected`.
+`tests/test_contract_samples.py` runs them against `core/`. Another implementation, such as the C++ apps for reCamera 2002, can feed the same values into its own post-processing, save each result as `<name>.json`, and run `python3 tests/compare_samples.py <results-dir>`.

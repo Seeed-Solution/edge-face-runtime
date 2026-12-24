@@ -25,12 +25,12 @@ tag `0.1.0` 的应用文件与这两个镜像一致。两个镜像都只有 ARM6
 ```bash
 ./run.sh                      # 自动识别设备，attributes 模式
 ./run.sh auto drowsiness      # 自动识别设备，drowsiness 模式
-./run.sh rk3588 drowsiness    # 或指定设备：rk3576、rk3588、jetson-orin
+./run.sh rk3588 drowsiness    # 或指定设备：rk3576、rk3588、j30、j40
 ```
 
-第一次运行会从样例生成 `boards/<设备>/config/config.<模式>.json` 然后停下。把 `source.uri` 改成你的摄像头地址，再运行一次：脚本会下载模型、校验 SHA-256、准备厂商运行库并启动容器。Jetson 上还会生成 TensorRT engine，可能需要几分钟。之后在板子上打开 `http://127.0.0.1:8080`；需要从局域网访问时设置 `HTTP_BIND_HOST=0.0.0.0`。
+第一次运行会从样例生成 `boards/<目录>/config/config.<模式>.json` 然后停下。把 `source.uri` 改成你的摄像头地址，再运行一次：脚本会下载模型、校验 SHA-256、准备厂商运行库并启动容器。Jetson 上还会生成 TensorRT engine，可能需要几分钟。之后在板子上打开 `http://127.0.0.1:8080`；需要从局域网访问时设置 `HTTP_BIND_HOST=0.0.0.0`。
 
-`project.yaml` 列出每种设备、所用镜像和验证情况。reCamera Pro 和 reCamera 2002 运行各自的安装包，文件里写明了源码仓库、目录和提交号。
+`project.yaml` 列出每种设备、所用镜像、验证情况，以及每个模型文件的下载地址、SHA-256 和许可证。设备的完整名称是 `recomputer_rk3588` 这种形式，`rk3588` 是简写；`j30` 和 `j40` 分别是 Orin Nano 和 Orin NX 模组，共用 `boards/jetson_orin/`。reCamera Pro 和 reCamera 2002 运行各自的安装包，文件里写明了源码仓库、目录和提交号。
 
 ## 配置
 
@@ -81,9 +81,15 @@ tag `0.1.0` 的应用文件与这两个镜像一致。两个镜像都只有 ARM6
 ## 构建
 
 ```bash
-docker build --platform linux/arm64 -f Dockerfile.rknn -t edge-face-rknn:0.1.0 .
-docker build --platform linux/arm64 -f Dockerfile.trt  -t edge-face-trt:0.1.0 .
+docker build --platform linux/arm64 -f docker/Dockerfile.rknn -t edge-face-rknn:0.1.0 \
+  --build-arg SOURCE_REPO=https://github.com/Seeed-Solution/edge-face-runtime \
+  --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" .
+docker build --platform linux/arm64 -f docker/Dockerfile.trt -t edge-face-trt:0.1.0 \
+  --build-arg SOURCE_REPO=https://github.com/Seeed-Solution/edge-face-runtime \
+  --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" .
 ```
+
+仓库地址和提交号会写进镜像 label。已发布的镜像早于这项改动，没有这两个 label。
 
 ## 测试
 
