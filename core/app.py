@@ -15,6 +15,7 @@ from typing import Any, Deque, Dict, Optional
 import cv2
 import numpy as np
 import paho.mqtt.client as mqtt
+from retail_core.native import NativeVideoSource
 
 from backends import create_backend
 from contracts.validator import validate_payload
@@ -23,55 +24,6 @@ from core.pipeline import EdgeDrowsinessPipeline, EdgeFaceAttributesPipeline
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 LOG = logging.getLogger("edge-face")
-
-
-class SingleThreadFrameGrabber:
-    """Owns cv2.VideoCapture exclusively on one thread (FFmpeg read() is not thread-safe)."""
-
-    def __init__(self, uri: str, loop_file: bool = False) -> None:
-        self.uri = uri
-        self.loop_file = loop_file
-        self._lock = threading.Lock()
-        self._frame: Optional[np.ndarray] = None
-        self._frame_ts: float = 0.0
-        self._stop = threading.Event()
-        self._thread = threading.Thread(target=self._loop, daemon=True)
-
-    def start(self) -> None:
-        self._thread.start()
-
-    def stop(self) -> None:
-        self._stop.set()
-        self._thread.join(timeout=3.0)
-
-    def latest(self) -> Optional[np.ndarray]:
-        with self._lock:
-            return None if self._frame is None else self._frame.copy()
-
-    def _loop(self) -> None:
-        backoff = 1.0
-        while not self._stop.is_set():
-            cap = cv2.VideoCapture(self.uri)
-            if not cap.isOpened():
-                LOG.warning("Failed to open video source %s; retrying in %.1fs", self.uri, backoff)
-                self._stop.wait(backoff)
-                backoff = min(backoff * 2.0, 15.0)
-                continue
-            backoff = 1.0
-            try:
-                while not self._stop.is_set():
-                    ok, frame = cap.read()
-                    if not ok or frame is None:
-                        if self.loop_file:
-                            cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
-                            continue
-                        LOG.warning("Video stream ended/stalled; reconnecting")
-                        break
-                    with self._lock:
-                        self._frame = frame
-                        self._frame_ts = time.monotonic()
-            finally:
-                cap.release()
 
 
 class RuntimeState:
@@ -86,6 +38,7 @@ class RuntimeState:
         self.last_timings: Dict[str, float] = {"detection": 0.0, "total": 0.0}
         self.events: Deque[Dict[str, Any]] = collections.deque(maxlen=50)
         self.latest_jpeg: Optional[bytes] = None
+        self.video: Dict[str, Any] = {}
         self.started_at = time.time()
 
 
@@ -131,6 +84,7 @@ def _start_http_server(state: RuntimeState, port: int) -> ThreadingHTTPServer:
                         "mode": state.mode,
                         "topic": state.topic,
                         "frames_processed": state.frames_processed,
+                        "video": state.video,
                         "inference_time_ms": state.last_timings,
                         "mqtt": {"published": state.mqtt_published, "rejected": state.mqtt_rejected},
                         "uptime_sec": round(time.time() - state.started_at, 1),
@@ -264,8 +218,12 @@ def main() -> int:
         client.connect_async(mqtt_cfg["host"], int(mqtt_cfg.get("port", 1883)), keepalive=60)
         client.loop_start()
 
-    grabber = SingleThreadFrameGrabber(source_cfg["uri"], loop_file=bool(source_cfg.get("loop_file", False)))
-    grabber.start()
+    source = NativeVideoSource(
+        source_cfg["uri"],
+        decoder=str(source_cfg.get("decoder", "auto")),
+        transport=str(source_cfg.get("transport", "tcp")),
+        loop_file=bool(source_cfg.get("loop_file", False)),
+    )
 
     stop_ev = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop_ev.set())
@@ -276,7 +234,9 @@ def main() -> int:
     try:
         while not stop_ev.is_set():
             loop_t0 = time.monotonic()
-            frame = grabber.latest()
+            frame = source.read()
+            with state.lock:
+                state.video = source.status()
             if frame is not None:
                 payload = pipeline.process_frame(frame)
                 errs = validate_payload(args.mode, payload)
@@ -297,7 +257,7 @@ def main() -> int:
             if elapsed < period:
                 stop_ev.wait(period - elapsed)
     finally:
-        grabber.stop()
+        source.close()
         if client is not None:
             client.loop_stop()
             client.disconnect()
