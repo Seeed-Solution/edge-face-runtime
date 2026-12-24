@@ -15,6 +15,10 @@ import numpy as np
 
 from backends.base import FaceBackend, FaceBackendError
 
+# The compose files mount the SoC name here. rknnlite looks for it below
+# /proc/device-tree, which Docker's AppArmor profile blocks.
+SOC_FILE = "/run/soc-compatible"
+
 
 class RknnFaceBackend(FaceBackend):
     def __init__(self) -> None:
@@ -42,8 +46,10 @@ class RknnFaceBackend(FaceBackend):
         return runner
 
     def load(self, mode: str, model_paths: Dict[str, str]) -> None:
-        from rknnlite.api import RKNNLite
+        from rknnlite.api import RKNNLite, rknn_runtime
 
+        if os.path.isfile(SOC_FILE):
+            rknn_runtime.DEVICE_COMPATIBLE_NODE = SOC_FILE
         core_mask = RKNNLite.NPU_CORE_AUTO
         required = ["yunet", "fairface"] if mode == "attributes" else ["yunet", "facemesh"]
         optional = [] if mode == "attributes" else ["headpose"]

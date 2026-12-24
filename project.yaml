@@ -8,7 +8,7 @@ source:
 # Video input. The Dockerfiles install the same commit.
 base:
   repo: https://github.com/Seeed-Solution/retail-vision
-  ref: 3aaa8d291254398989c0d0bfa3ce7b8f6e3ebe39
+  ref: 73d68558da5d334ac343f145500d760cfd818999
 pipeline: multi_model
 
 # The first mode is the default; each has its own config and models.
@@ -114,7 +114,7 @@ devices:
     backend: rknn
     image: sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.1.0@sha256:2967868c02503c26b5713e2517d94440d482918a48164b413723a4891266df00
     verified: partial
-    note: "The container was checked on a reComputer RK3576 Dev Kit; run.sh was not, because that board had no compose plugin or rknnlite. Hosts with AppArmor also need security_opt apparmor=unconfined."
+    note: "The container was checked on a reComputer RK3576 Dev Kit; run.sh was not, because that board had no compose plugin or rknnlite."
   - id: recomputer_rk3588
     runtime: box
     match: [rk3588]
