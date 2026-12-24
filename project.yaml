@@ -1,7 +1,7 @@
 # run.sh reads this file with awk: one "key: value" per line, lists as [a, b],
 # "source" and "package" as nested blocks.
 id: edge-face
-version: 0.1.0
+version: 0.2.0
 license: Apache-2.0
 source:
   repo: https://github.com/Seeed-Solution/edge-face-runtime
@@ -112,14 +112,14 @@ devices:
     runtime: box
     match: [rk3576]
     backend: rknn
-    image: sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.1.0@sha256:2967868c02503c26b5713e2517d94440d482918a48164b413723a4891266df00
-    verified: partial
-    note: "The container was checked on a reComputer RK3576 Dev Kit; run.sh was not, because that board had no compose plugin or rknnlite."
+    image: sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.2.0@sha256:87de1957362b169bf726e71214c9ff9f83ca74ee01a06049a2d953ca0e15757a
+    verified: hardware
+    note: "Checked on a reComputer RK3576 Dev Kit with AppArmor enabled."
   - id: recomputer_rk3588
     runtime: box
     match: [rk3588]
     backend: rknn
-    image: sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.1.0@sha256:2967868c02503c26b5713e2517d94440d482918a48164b413723a4891266df00
+    image: sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.2.0@sha256:87de1957362b169bf726e71214c9ff9f83ca74ee01a06049a2d953ca0e15757a
     verified: hardware
   - id: recomputer_j30
     runtime: box
@@ -127,16 +127,16 @@ devices:
     board: jetson_orin
     trt_workspace_mib: 512
     backend: tensorrt
-    image: sensecraft-missionpack.seeed.cn/solution/edge-face-trt:0.1.0@sha256:715899a73f6591a378a7179dfb565865ce254972cb65a87a60ff510ecc473d5c
+    image: sensecraft-missionpack.seeed.cn/solution/edge-face-trt:0.2.0@sha256:75aa1815786c8a79d8ed56fe80c11d1d39470d202bfb12ecbbd79735a2a01449
     verified: hardware
-    note: "Checked on Orin Nano, including the engine build by run.sh."
+    note: "Checked on Orin Nano."
   - id: recomputer_j40
     runtime: box
     match: [p3767-0000, p3767-0001]
     board: jetson_orin
     trt_workspace_mib: 512
     backend: tensorrt
-    image: sensecraft-missionpack.seeed.cn/solution/edge-face-trt:0.1.0@sha256:715899a73f6591a378a7179dfb565865ce254972cb65a87a60ff510ecc473d5c
+    image: sensecraft-missionpack.seeed.cn/solution/edge-face-trt:0.2.0@sha256:75aa1815786c8a79d8ed56fe80c11d1d39470d202bfb12ecbbd79735a2a01449
     verified: none
     note: "Same image and files as recomputer_j30; not run on Orin NX."
   - id: recamera_pro

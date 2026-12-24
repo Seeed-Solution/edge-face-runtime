@@ -11,10 +11,10 @@ Analyses faces from an RTSP camera on an edge AI box and publishes the result ov
 
 | Device | Image |
 |---|---|
-| Rockchip RK3576 / RK3588 | `sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.1.0` |
-| NVIDIA Jetson Orin (JetPack 6) | `sensecraft-missionpack.seeed.cn/solution/edge-face-trt:0.1.0` |
+| Rockchip RK3576 / RK3588 | `sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.2.0` |
+| NVIDIA Jetson Orin (JetPack 6) | `sensecraft-missionpack.seeed.cn/solution/edge-face-trt:0.2.0` |
 
-Tag `0.1.0` contains the same application files as both images. Both images are ARM64 only.
+Tag `0.2.0` contains the same application files as both images. Both images are ARM64 only.
 
 The output is a statistical estimate, not an identity check. Drowsiness alerts are an aid and not a certified safety system.
 
@@ -85,10 +85,10 @@ The Apache-2.0 licence of this repository does not cover the models. Read [NOTIC
 ## Build
 
 ```bash
-docker build --platform linux/arm64 -f docker/Dockerfile.rknn -t edge-face-rknn:0.1.0 \
+docker build --platform linux/arm64 -f docker/Dockerfile.rknn -t edge-face-rknn:0.2.0 \
   --build-arg SOURCE_REPO=https://github.com/Seeed-Solution/edge-face-runtime \
   --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" .
-docker build --platform linux/arm64 -f docker/Dockerfile.trt -t edge-face-trt:0.1.0 \
+docker build --platform linux/arm64 -f docker/Dockerfile.trt -t edge-face-trt:0.2.0 \
   --build-arg SOURCE_REPO=https://github.com/Seeed-Solution/edge-face-runtime \
   --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" .
 ```
