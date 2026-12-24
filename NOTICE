@@ -1,0 +1,45 @@
+edge-face-runtime
+Copyright 2026 Seeed Studio
+
+The source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). That licence does not cover the models below. They
+are downloaded separately and are not included in this repository.
+
+Models used at run time
+-----------------------
+YuNet face detector (yunet_face_640)
+  Source:  OpenCV Zoo, https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet
+  Licence: MIT, Copyright (c) 2020 Shiqi Yu
+  Changes: input order changed to RGB; converted to RKNN and TensorRT.
+
+MediaPipe Face Mesh, 468 landmarks (facemesh_468_192)
+  Source:  https://github.com/google-ai-edge/mediapipe
+  Licence: Apache-2.0
+  Changes: converted from TFLite to ONNX, RKNN and TensorRT.
+
+FairFace age, gender and race classifier, ResNet-34 (fairface_r34_224)
+  Source:  https://github.com/dchen236/FairFace (also https://github.com/joojs/fairface)
+  Stated terms, as found on 2026-12-24:
+  - The official repositories have no LICENSE file. Their README states
+    "License: CC BY 4.0" in the Data section and does not state separate terms
+    for the code or the pretrained weights.
+  - https://github.com/yakhyo/fairface-onnx, which publishes an ONNX export of
+    the same weights, describes the weights as licensed under CC BY 4.0
+    (https://creativecommons.org/licenses/by/4.0/).
+  Changes: converted to ONNX opset 17, RKNN and TensorRT.
+  Attribution: Kimmo Karkkainen and Jungseock Joo, "FairFace: Face Attribute
+  Dataset for Balanced Race, Gender, and Age for Bias Measurement and
+  Mitigation", WACV 2021.
+
+6DRepNet head pose estimator (sixdrepnet_224)
+  Source:  https://github.com/thohemp/6DRepNet, weights 6DRepNet_300W_LP_AFLW2000.pth
+  Licence: the repository is MIT, Copyright (c) 2022 Thorsten Hempel
+  Training data: 300W-LP, according to the 6DRepNet README. 300W-LP is built
+  from the 300-W face datasets. The 300-W page
+  (https://ibug.doc.ic.ac.uk/resources/300-W/) states: "The data are provided
+  for research purposes only. Commercial use (i.e., use in training commercial
+  algorithms) is not allowed."
+  Changes: converted to ONNX, RKNN and TensorRT.
+  Attribution: Thorsten Hempel, Ahmed A. Abdelrahman and Ayoub Al-Hamadi, "6D
+  Rotation Representation for Unconstrained Head Pose Estimation", ICIP 2022.
+  This model is optional; see README.

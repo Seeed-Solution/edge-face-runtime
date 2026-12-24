@@ -1,0 +1,86 @@
+# edge-face-runtime
+
+[中文](README.zh-CN.md)
+
+Analyses faces from an RTSP camera on an edge AI box and publishes the result over MQTT. One image runs in one of two modes:
+
+| Mode | Output | Solution |
+|---|---|---|
+| `attributes` | Face boxes with estimated age group, gender and race; optional blurring of faces in the preview | [reCamera Face Analysis](https://github.com/suharvest/sensecraft-solutions/tree/main/solutions/recamera_face_analysis) |
+| `drowsiness` | Eye closure, yawning, nodding and distraction alerts for one person | [reCamera Drowsiness Detection](https://github.com/suharvest/sensecraft-solutions/tree/main/solutions/recamera_drowsiness_detection) |
+
+| Device | Image |
+|---|---|
+| Rockchip RK3576 / RK3588 | `sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.1.0` |
+| NVIDIA Jetson Orin (JetPack 6) | `sensecraft-missionpack.seeed.cn/solution/edge-face-trt:0.1.0` |
+
+Tag `0.1.0` contains the same application files as both images. Both images are ARM64 only.
+
+The output is a statistical estimate, not an identity check. Drowsiness alerts are an aid and not a certified safety system.
+
+## Configuration
+
+The container is started with `--mode attributes` or `--mode drowsiness`, and `--config` pointing at one JSON file. Example for `drowsiness`:
+
+```json
+{
+  "device_name": "rk-dms",
+  "source": { "stream_id": "cam1", "uri": "rtsp://<user>:<password>@<camera-ip>:554/<path>", "fps": 5 },
+  "model": {
+    "accelerator": "rknn",
+    "yunet_path": "/models/yunet_face_640.rk3588.fp16.rknn",
+    "facemesh_path": "/models/facemesh_468_192.rk3588.fp16.rknn",
+    "headpose_path": "/models/sixdrepnet_224.rk3588.fp16.rknn",
+    "drowsiness_thresholds": { "ear_threshold": 0.21, "mar_threshold": 0.65 }
+  },
+  "mqtt": { "enabled": true, "host": "mosquitto", "port": 1883, "topic": "rk-dms/drowsiness/cam1/results" },
+  "http": { "port": 8080 }
+}
+```
+
+- `accelerator`: `rknn`, `tensorrt`, or `onnx` (CPU, for testing; needs `onnxruntime`, which is not in the images).
+- `attributes` mode uses `yunet_path` and `fairface_path`, and accepts `max_faces`, `min_face_px` and `privacy_blur`.
+- `headpose_path` is optional. Leave it empty to run without the head pose model: eye closure, PERCLOS and yawning alerts still work, while nodding and distraction alerts are off.
+
+HTTP endpoints on port 8080: `/healthz`, `/events`, `/snapshot.jpg`, `/preview.mjpg`. They have no authentication, so keep the port on a trusted network.
+
+## What the host provides
+
+Vendor runtimes are mounted from the board and are not part of the images.
+
+- **RK3576 / RK3588**: `/usr/lib/librknnrt.so` (2.3.x) and the `rknnlite` Python package for Python 3.11, mounted at `/rknnsite`.
+- **Jetson Orin**: CUDA, TensorRT 10.3 and its Python bindings from JetPack 6.
+
+## Models
+
+| File | Mode | Upstream |
+|---|---|---|
+| `yunet_face_640` | both | [OpenCV Zoo YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), MIT |
+| `fairface_r34_224` | `attributes` | [FairFace](https://github.com/dchen236/FairFace), see NOTICE |
+| `facemesh_468_192` | `drowsiness` | [MediaPipe](https://github.com/google-ai-edge/mediapipe), Apache-2.0 |
+| `sixdrepnet_224` | `drowsiness`, optional | [6DRepNet](https://github.com/thohemp/6DRepNet), see NOTICE |
+
+Download from `https://sensecraft-statics.seeed.cc/solution-app/edge_face_dms/models/<file>`. Rockchip files end in `.<soc>.fp16.rknn`, where `<soc>` is `rk3576` or `rk3588`. For Jetson, download the `.onnx` files and build engines on the device with `trtexec --fp16`.
+
+The Apache-2.0 licence of this repository does not cover the models. Read [NOTICE](NOTICE) before using the FairFace and 6DRepNet models: it lists the terms their authors state and the terms of the training data.
+
+## Build
+
+```bash
+docker build --platform linux/arm64 -f Dockerfile.rknn -t edge-face-rknn:0.1.0 .
+docker build --platform linux/arm64 -f Dockerfile.trt  -t edge-face-trt:0.1.0 .
+```
+
+## Test
+
+Runs on any CPU, without a model or an accelerator:
+
+```bash
+uv run --no-project --python 3.11 --with pytest --with numpy==1.26.4 \
+  --with opencv-python-headless==4.10.0.84 --with paho-mqtt==2.1.0 \
+  python -m pytest tests
+```
+
+## License
+
+Source code: Apache-2.0, see [LICENSE](LICENSE). Models: see [NOTICE](NOTICE).
