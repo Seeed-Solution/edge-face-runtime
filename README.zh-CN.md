@@ -11,10 +11,10 @@
 
 | 设备 | 镜像 |
 |---|---|
-| Rockchip RK3576 / RK3588 | `sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.1.0` |
-| NVIDIA Jetson Orin（JetPack 6） | `sensecraft-missionpack.seeed.cn/solution/edge-face-trt:0.1.0` |
+| Rockchip RK3576 / RK3588 | `sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.2.0` |
+| NVIDIA Jetson Orin（JetPack 6） | `sensecraft-missionpack.seeed.cn/solution/edge-face-trt:0.2.0` |
 
-tag `0.1.0` 的应用文件与这两个镜像一致。两个镜像都只有 ARM64 版本。
+tag `0.2.0` 的应用文件与这两个镜像一致。两个镜像都只有 ARM64 版本。
 
 输出是统计估计，不能用来确认身份。困倦告警只起辅助作用，不是经过认证的安全系统。
 
@@ -85,10 +85,10 @@ tag `0.1.0` 的应用文件与这两个镜像一致。两个镜像都只有 ARM6
 ## 构建
 
 ```bash
-docker build --platform linux/arm64 -f docker/Dockerfile.rknn -t edge-face-rknn:0.1.0 \
+docker build --platform linux/arm64 -f docker/Dockerfile.rknn -t edge-face-rknn:0.2.0 \
   --build-arg SOURCE_REPO=https://github.com/Seeed-Solution/edge-face-runtime \
   --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" .
-docker build --platform linux/arm64 -f docker/Dockerfile.trt -t edge-face-trt:0.1.0 \
+docker build --platform linux/arm64 -f docker/Dockerfile.trt -t edge-face-trt:0.2.0 \
   --build-arg SOURCE_REPO=https://github.com/Seeed-Solution/edge-face-runtime \
   --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" .
 ```
