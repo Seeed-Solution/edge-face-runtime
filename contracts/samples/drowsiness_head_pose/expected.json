@@ -1,0 +1,6 @@
+[
+  {"drowsiness": {"state": "alert", "head_nodding": false, "distracted": false}},
+  {"drowsiness": {"state": "danger", "head_nodding": true, "distracted": false}},
+  {"drowsiness": {"state": "alert", "head_nodding": false, "distracted": false}},
+  {"drowsiness": {"state": "distracted", "head_nodding": false, "distracted": true}}
+]

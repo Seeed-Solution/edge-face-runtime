@@ -10,8 +10,11 @@ from backends.base import FaceBackend
 from contracts.validator import validate_payload
 from core.facemesh import N_LANDMARKS
 from core.pipeline import EdgeDrowsinessPipeline, EdgeFaceAttributesPipeline
+from tests.compare_samples import diff
 
-SAMPLES = sorted((Path(__file__).resolve().parents[1] / "contracts" / "samples").glob("*.json"))
+ROOT = Path(__file__).resolve().parents[1]
+SAMPLES = sorted((ROOT / "contracts" / "samples").glob("*/input.json"))
+RULES = json.loads((ROOT / "contracts" / "samples" / "tolerance.json").read_text())
 STRIDES = (8, 16, 32)
 
 
@@ -63,17 +66,7 @@ class SampleBackend(FaceBackend):
         return self.sample["head_pose_model"]
 
 
-def check(got, want, tolerance):
-    for key, value in want.items():
-        if key == "box":
-            np.testing.assert_allclose(got[key], value, atol=1.0)
-        elif isinstance(value, float):
-            assert got[key] == pytest.approx(value, abs=tolerance), key
-        else:
-            assert got[key] == value, key
-
-
-@pytest.mark.parametrize("path", SAMPLES, ids=lambda p: p.stem)
+@pytest.mark.parametrize("path", SAMPLES, ids=lambda p: p.parent.name)
 def test_sample(path):
     sample = json.loads(path.read_text(encoding="utf-8"))
     backend = SampleBackend(sample)
@@ -82,7 +75,7 @@ def test_sample(path):
     if sample["mode"] == "attributes":
         payload = EdgeFaceAttributesPipeline(backend).process_frame(image, now=0.0)
         assert validate_payload("attributes", payload) == []
-        results = payload["faces"]
+        results = payload
         assert not backend.attribute_logits, "an attribute result was not used"
     else:
         pipeline = EdgeDrowsinessPipeline(backend)
@@ -90,8 +83,7 @@ def test_sample(path):
         for backend.current in sample["frames"]:
             payload = pipeline.process_frame(image, now=float(backend.current["time"]))
             assert validate_payload("drowsiness", payload) == []
-            results.append(payload["drowsiness"])
+            results.append(payload)
 
-    assert len(results) == len(sample["expected"])
-    for got, want in zip(results, sample["expected"]):
-        check(got, want, sample["tolerance"])
+    expected = json.loads(path.with_name("expected.json").read_text(encoding="utf-8"))
+    assert diff(expected, results, RULES) == []

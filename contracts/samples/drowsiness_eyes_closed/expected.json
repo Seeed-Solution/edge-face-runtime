@@ -1,0 +1,6 @@
+[
+  {"drowsiness": {"state": "alert", "alert_active": false, "avg_ear": 0.3333, "mar": 0.08}},
+  {"drowsiness": {"state": "alert", "alert_active": false, "avg_ear": 0.0667, "mar": 0.08}},
+  {"drowsiness": {"state": "alert", "alert_active": false, "avg_ear": 0.0667, "mar": 0.08}},
+  {"drowsiness": {"state": "danger", "alert_active": true, "avg_ear": 0.0667, "mar": 0.08}}
+]

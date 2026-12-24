@@ -14,12 +14,5 @@
     {"time": 2, "landmarks": "open", "ortho6d": [1, 0, 0, 0, 0.866, -0.5]},
     {"time": 3, "landmarks": "open", "ortho6d": [0.766, 0, -0.6428, 0, 1, 0]},
     {"time": 5.5, "landmarks": "open", "ortho6d": [0.766, 0, -0.6428, 0, 1, 0]}
-  ],
-  "tolerance": 0.02,
-  "expected": [
-    {"state": "alert", "head_nodding": false, "distracted": false},
-    {"state": "danger", "head_nodding": true, "distracted": false},
-    {"state": "alert", "head_nodding": false, "distracted": false},
-    {"state": "distracted", "head_nodding": false, "distracted": true}
   ]
 }

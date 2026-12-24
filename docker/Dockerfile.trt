@@ -31,5 +31,11 @@ COPY contracts ./contracts
 COPY core ./core
 COPY backends ./backends
 
+ARG SOURCE_REPO
+ARG SOURCE_COMMIT
+RUN test -n "$SOURCE_REPO" && test -n "$SOURCE_COMMIT"
+LABEL org.opencontainers.image.source=$SOURCE_REPO \
+      org.opencontainers.image.revision=$SOURCE_COMMIT
+
 EXPOSE 8080
 ENTRYPOINT ["python3", "-m", "core.app"]

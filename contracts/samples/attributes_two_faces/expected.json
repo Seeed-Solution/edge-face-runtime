@@ -1,0 +1,6 @@
+{
+  "faces": [
+    {"box": [480, 200, 800, 520], "score": 0.92, "gated": false, "race": "East Asian", "gender": "Female", "age": "20-29"},
+    {"box": [1000, 320, 1032, 352], "score": 0.8, "gated": true}
+  ]
+}
