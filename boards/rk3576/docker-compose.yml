@@ -1,0 +1,53 @@
+# Vendor runtimes come from the board: librknnrt.so and the rknnlite package that
+# run.sh copies into ./rknnsite.
+services:
+  face:
+    image: ${FACE_RKNN_IMAGE:-sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.1.0@sha256:2967868c02503c26b5713e2517d94440d482918a48164b413723a4891266df00}
+    container_name: edge-face-app
+    command: ["--mode", "${FACE_MODE:-attributes}", "--config", "/app/config/config.json"]
+    restart: unless-stopped
+    ports:
+      - "${HTTP_BIND_HOST:-127.0.0.1}:8080:8080"
+    depends_on:
+      - mosquitto
+    environment:
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: /rknnsite:/app
+      CONFIG_REV: ${CONFIG_REV:-0}
+    security_opt:
+      - systempaths=unconfined
+    devices:
+      - /dev/dri:/dev/dri
+    volumes:
+      - ./config/config.${FACE_MODE:-attributes}.json:/app/config/config.json:ro
+      - ./models:/models:ro
+      - ${RKNNSITE_DIR:-./rknnsite}:/rknnsite:ro
+      - /usr/lib/librknnrt.so:/usr/lib/librknnrt.so:ro
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import json,urllib.request,sys; d=json.loads(urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=3).read()); sys.exit(0 if d.get('status')=='ok' and d.get('backend')=='rknn' and d.get('mode')=='${FACE_MODE:-attributes}' else 1)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: edge-face-mosquitto
+    restart: unless-stopped
+    # Bound strictly to host loopback; point mqtt.host to an authenticated
+    # external broker for remote BI / signage consumers.
+    ports:
+      - "127.0.0.1:1883:1883"
+    command: ["mosquitto", "-c", "/mosquitto/config/mosquitto.conf"]
+    volumes:
+      - ./config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

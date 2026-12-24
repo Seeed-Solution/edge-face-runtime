@@ -18,6 +18,20 @@ tag `0.1.0` 的应用文件与这两个镜像一致。两个镜像都只有 ARM6
 
 输出是统计估计，不能用来确认身份。困倦告警只起辅助作用，不是经过认证的安全系统。
 
+## 运行
+
+在板子上安装 Docker Compose 后执行：
+
+```bash
+./run.sh                      # 自动识别设备，attributes 模式
+./run.sh auto drowsiness      # 自动识别设备，drowsiness 模式
+./run.sh rk3588 drowsiness    # 或指定设备：rk3576、rk3588、jetson-orin
+```
+
+第一次运行会从样例生成 `boards/<设备>/config/config.<模式>.json` 然后停下。把 `source.uri` 改成你的摄像头地址，再运行一次：脚本会下载模型、校验 SHA-256、准备厂商运行库并启动容器。Jetson 上还会生成 TensorRT engine，可能需要几分钟。之后在板子上打开 `http://127.0.0.1:8080`；需要从局域网访问时设置 `HTTP_BIND_HOST=0.0.0.0`。
+
+`project.yaml` 列出每种设备、所用镜像和验证情况。reCamera Pro 和 reCamera 2002 运行各自的安装包，文件里写明了源码仓库、目录和提交号。
+
 ## 配置
 
 容器启动时用 `--mode attributes` 或 `--mode drowsiness` 选择模式，用 `--config` 指定一个 JSON 文件。`drowsiness` 示例：

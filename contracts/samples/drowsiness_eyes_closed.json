@@ -1,0 +1,26 @@
+{
+  "description": "Eyes stay closed for more than 2 seconds. No head pose model is loaded.",
+  "mode": "drowsiness",
+  "frame": {"width": 1280, "height": 720},
+  "faces": [
+    {"box": [240, 240, 400, 400], "score": 0.92}
+  ],
+  "head_pose_model": false,
+  "landmarks": {
+    "open": {"33": [45, 80], "160": [55, 75], "158": [65, 75], "133": [75, 80], "153": [65, 85], "144": [55, 85], "362": [115, 80], "385": [125, 75], "387": [135, 75], "263": [145, 80], "373": [135, 85], "380": [125, 85], "78": [70, 140], "308": [120, 140], "13": [95, 138.0], "14": [95, 142.0]},
+    "closed": {"33": [45, 80], "160": [55, 79], "158": [65, 79], "133": [75, 80], "153": [65, 81], "144": [55, 81], "362": [115, 80], "385": [125, 79], "387": [135, 79], "263": [145, 80], "373": [135, 81], "380": [125, 81], "78": [70, 140], "308": [120, 140], "13": [95, 138.0], "14": [95, 142.0]}
+  },
+  "frames": [
+    {"time": 0, "landmarks": "open"},
+    {"time": 1, "landmarks": "closed"},
+    {"time": 2, "landmarks": "closed"},
+    {"time": 3.2, "landmarks": "closed"}
+  ],
+  "tolerance": 0.02,
+  "expected": [
+    {"state": "alert", "alert_active": false, "avg_ear": 0.3333, "mar": 0.08},
+    {"state": "alert", "alert_active": false, "avg_ear": 0.0667, "mar": 0.08},
+    {"state": "alert", "alert_active": false, "avg_ear": 0.0667, "mar": 0.08},
+    {"state": "danger", "alert_active": true, "avg_ear": 0.0667, "mar": 0.08}
+  ]
+}

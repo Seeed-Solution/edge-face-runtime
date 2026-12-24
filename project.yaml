@@ -1,0 +1,39 @@
+# Device list read by run.sh. Keep one "key: value" per line.
+name: edge-face
+version: 0.1.0
+model_base_url: https://sensecraft-statics.seeed.cc/solution-app/edge_face_dms/models
+
+# verified: hardware = both modes checked on this board
+#           none     = not run on this board
+devices:
+  rk3576:
+    runtime: box
+    backend: rknn
+    image: sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.1.0
+    verified: none
+  rk3588:
+    runtime: box
+    backend: rknn
+    image: sensecraft-missionpack.seeed.cn/solution/edge-face-rknn:0.1.0
+    verified: hardware
+  jetson-orin:
+    runtime: box
+    backend: tensorrt
+    image: sensecraft-missionpack.seeed.cn/solution/edge-face-trt:0.1.0
+    verified: hardware
+    note: Checked on Orin Nano (reComputer J30). Orin NX was not run.
+  recamera-pro:
+    runtime: recamera-pro
+    repository: https://github.com/Seeed-Studio/recamera-pro-ext-api
+    directory: apps/face-analysis, apps/facemesh-reader
+    commit: 56917571f216306bb01c30d5a9d18c4c1085dde7
+    package: face-analysis 0.3.0, facemesh-reader 0.2.0
+  recamera-2002:
+    runtime: recamera-2002
+    repository: https://github.com/suharvest/sscma-example-sg200x
+    directory: solutions/face-analysis
+    commit: ce6c9ae5d381365f4cda6bd035fe52772357f387
+    package: face-analysis 0.5.3
+    directory_drowsiness: solutions/facemesh-reader
+    commit_drowsiness: f0c9747dc7159b4470cdd9d5cca787a4093dec2d
+    package_drowsiness: facemesh-reader 0.4.0

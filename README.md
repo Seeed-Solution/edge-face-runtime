@@ -18,6 +18,20 @@ Tag `0.1.0` contains the same application files as both images. Both images are 
 
 The output is a statistical estimate, not an identity check. Drowsiness alerts are an aid and not a certified safety system.
 
+## Run
+
+On the board, with Docker Compose installed:
+
+```bash
+./run.sh                      # detect the board, attributes mode
+./run.sh auto drowsiness      # detect the board, drowsiness mode
+./run.sh rk3588 drowsiness    # or name it: rk3576, rk3588, jetson-orin
+```
+
+The first run creates `boards/<device>/config/config.<mode>.json` from the example and stops. Set `source.uri` to your camera and run it again: it downloads the models, checks their SHA-256, prepares the vendor runtime and starts the containers. On Jetson it also builds the TensorRT engines, which can take several minutes. Then open `http://127.0.0.1:8080` on the board; set `HTTP_BIND_HOST=0.0.0.0` to reach it from the network.
+
+`project.yaml` lists every device, its image and what has been verified on it. reCamera Pro and reCamera 2002 run their own packages; the file gives the repository, directory and commit of their source.
+
 ## Configuration
 
 The container is started with `--mode attributes` or `--mode drowsiness`, and `--config` pointing at one JSON file. Example for `drowsiness`:
