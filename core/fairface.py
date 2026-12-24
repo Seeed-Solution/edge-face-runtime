@@ -1,4 +1,4 @@
-"""FairFace ResNet-34 (MIT code / CC BY 4.0 data) attribute decoder."""
+"""FairFace ResNet-34 attribute decoder. Model and data terms: see NOTICE."""
 from __future__ import annotations
 
 from typing import Dict, Sequence

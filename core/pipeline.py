@@ -15,7 +15,7 @@ from core.yunet import YUNET_INPUT_SIZE, decode_yunet
 
 
 class EdgeFaceAttributesPipeline:
-    """YuNet-640 (MIT) + FairFace-R34 (MIT/CC BY 4.0) + optional Gaussian privacy blur."""
+    """YuNet-640 (MIT) + FairFace-R34 (see NOTICE) + optional Gaussian privacy blur."""
 
     def __init__(
         self,
