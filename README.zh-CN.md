@@ -55,14 +55,18 @@ tag `0.1.0` 的应用文件与这两个镜像一致。两个镜像都只有 ARM6
 - `accelerator`：`rknn`、`tensorrt` 或 `onnx`（CPU，测试用；需要 `onnxruntime`，镜像里没有）。
 - `attributes` 模式使用 `yunet_path` 和 `fairface_path`，可设置 `max_faces`、`min_face_px` 和 `privacy_blur`。
 - `headpose_path` 可以留空，留空就不加载头部姿态模型：闭眼、PERCLOS 和打哈欠告警照常工作，点头和分心告警关闭。
+- `source.decoder`：`auto`（默认）、`gstreamer_mpp` 或 `cv2_ffmpeg`。`auto` 用 Rockchip 视频硬件解码 RTSP 的 H.264/H.265，不可用时改用 CPU。Jetson 上用 CPU 解码。
+- `source.transport`：`tcp`（默认）或 `udp`。
 
 8080 端口的 HTTP 接口：`/healthz`、`/events`、`/snapshot.jpg`、`/preview.mjpg`。这些接口没有鉴权，请只在可信网络内开放。
+
+`/healthz` 的 `video` 字段给出视频输入状态：当前解码器、没有用硬件解码时的原因 `fallback_reason`、`connected`、`resolution` 和 `reconnects`。摄像头断线期间不发布结果。
 
 ## 主机需要提供什么
 
 厂商运行库从板子上挂载，不在镜像里。
 
-- **RK3576 / RK3588**：`/usr/lib/librknnrt.so`（2.3.x），以及 Python 3.11 版的 `rknnlite` 包，挂载到 `/rknnsite`。
+- **RK3576 / RK3588**：`/usr/lib/librknnrt.so`（2.3.x），以及 Python 3.11 版的 `rknnlite` 包，挂载到 `/rknnsite`。硬件视频解码使用 `/dev/mpp_service` 和 `/dev/dma_heap`，板子上有这两个节点时由 `run.sh` 传入；解码库已在镜像内。
 - **Jetson Orin**：JetPack 6 自带的 CUDA、TensorRT 10.3 及其 Python 绑定。
 
 ## 模型
@@ -98,6 +102,7 @@ docker build --platform linux/arm64 -f docker/Dockerfile.trt -t edge-face-trt:0.
 ```bash
 uv run --no-project --python 3.11 --with pytest --with numpy==1.26.4 \
   --with opencv-python-headless==4.10.0.84 --with paho-mqtt==2.1.0 \
+  --with "retail-vision @ https://github.com/Seeed-Solution/retail-vision/archive/7b672874e9df779b71cddb0f73ff6f9339ee2bd4.tar.gz" \
   python -m pytest tests
 ```
 

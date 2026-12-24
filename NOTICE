@@ -43,3 +43,16 @@ FairFace age, gender and race classifier, ResNet-34 (fairface_r34_224)
   Attribution: Thorsten Hempel, Ahmed A. Abdelrahman and Ayoub Al-Hamadi, "6D
   Rotation Representation for Unconstrained Head Pose Estimation", ICIP 2022.
   This model is optional; see README.
+
+Third-party software included in the container images
+----------------------------------------------------
+retail-vision (all images)
+  https://github.com/Seeed-Solution/retail-vision, Apache License 2.0.
+Rockchip MPP 1.1.0 (RKNN image), built from source. One change: the SoC name is
+  read from /run/soc-compatible when that file exists.
+  https://github.com/rockchip-linux/mpp, Apache License 2.0 or MIT.
+gstreamer-rockchip (RKNN image), built from source without changes
+  https://github.com/JeffyCN/mirrors, branch gstreamer-rockchip, LGPL.
+GStreamer 1.22 and its plugins (RKNN image), from Debian 12, LGPL.
+  The exact commits are in docker/Dockerfile.rknn. License texts are in
+  /usr/share/licenses and /usr/share/doc inside the image.
